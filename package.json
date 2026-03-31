@@ -1,0 +1,13 @@
+{
+  "name": "lupa-civica",
+  "version": "1.0.0",
+  "description": "Ferramenta de investigação de conteúdo digital contra desinformação",
+  "scripts": {
+    "dev": "netlify dev",
+    "build": "echo 'Static site, no build needed'"
+  },
+  "dependencies": {
+    "openai": "^4.52.0",
+    "node-fetch": "^3.3.2"
+  }
+}

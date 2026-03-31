@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lupa Cívica — Isso é verdade ou fake?</title>
+  <meta name="description" content="Analise conteúdos com IA antes de compartilhar. Identifique fake news, verifique fontes e entenda o contexto.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-dark: #0B1120;
+      --bg-mid: #111827;
+      --surface: rgba(255,255,255,0.06);
+      --surface-solid: #1A2332;
+      --surface-light: #FFFFFF;
+      --border: rgba(255,255,255,0.08);
+      --border-focus: #3B82F6;
+      --text: #F1F5F9;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+      --text-dark: #1E293B;
+      --blue: #3B82F6;
+      --blue-glow: rgba(59,130,246,0.25);
+      --blue-deep: #1E40AF;
+      --green: #22C55E;
+      --green-bg: rgba(34,197,94,0.12);
+      --green-bg-solid: #052E16;
+      --yellow: #EAB308;
+      --yellow-bg: rgba(234,179,8,0.12);
+      --yellow-bg-solid: #422006;
+      --red: #EF4444;
+      --red-bg: rgba(239,68,68,0.12);
+      --red-bg-solid: #450A0A;
+      --orange: #F97316;
+      --orange-bg: rgba(249,115,22,0.12);
+      --orange-bg-solid: #431407;
+      --radius: 16px;
+      --radius-sm: 12px;
+      --shadow: 0 4px 24px rgba(0,0,0,0.3);
+      --shadow-lg: 0 8px 40px rgba(0,0,0,0.4);
+      --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: linear-gradient(165deg, var(--bg-dark) 0%, #0F172A 50%, var(--bg-mid) 100%);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .container { max-width: 720px; margin: 0 auto; padding: 0 20px; }
+
+    /* ===== HEADER ===== */
+    header {
+      padding: 18px 0;
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      background: rgba(11,17,32,0.8);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    header .container { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 38px; height: 38px;
+      background: linear-gradient(135deg, var(--blue), #6366F1);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+    }
+    .brand h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+    .brand p { font-size: 11px; color: var(--text-secondary); font-weight: 400; }
+
+    /* ===== HERO ===== */
+    .hero { text-align: center; padding: 56px 0 20px; }
+    .hero h2 {
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      line-height: 1.15;
+      margin-bottom: 14px;
+      background: linear-gradient(135deg, #FFFFFF 0%, #94A3B8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero .subtitle {
+      font-size: 17px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      font-weight: 400;
+    }
+    .hero .cta-text {
+      font-size: 14px;
+      color: var(--text-muted);
+      max-width: 460px;
+      margin: 0 auto;
+    }
+
+    /* ===== INPUT CARD ===== */
+    .input-card {
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 32px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+    .input-card .form-intro {
+      font-size: 14px;
+      color: var(--blue);
+      font-weight: 600;
+      margin-bottom: 22px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .field { margin-bottom: 20px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .input-icon {
+      position: absolute;
+      left: 16px;
+      font-size: 16px;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .field input, .field textarea {
+      width: 100%;
+      padding: 14px 16px 14px 44px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--text);
+      background: rgba(255,255,255,0.04);
+      transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+    }
+    .field input::placeholder, .field textarea::placeholder {
+      color: var(--text-muted);
+    }
+    .field input:hover, .field textarea:hover {
+      border-color: rgba(255,255,255,0.15);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .field input:focus, .field textarea:focus {
+      outline: none;
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px var(--blue-glow), 0 2px 12px rgba(59,130,246,0.1);
+      background: rgba(255,255,255,0.07);
+    }
+    .field textarea {
+      padding-top: 16px;
+      padding-left: 44px;
+      resize: vertical;
+      min-height: 120px;
+    }
+
+    /* ===== CHIPS ===== */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .chip {
+      padding: 7px 16px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--transition);
+      font-family: inherit;
+    }
+    .chip:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+      background: rgba(59,130,246,0.08);
+    }
+    .chip:active { transform: scale(0.96); }
+
+    /* ===== BUTTON ===== */
+    .btn-analyze {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, var(--blue), #6366F1);
+      color: white;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-analyze::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent);
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+    .btn-analyze:hover:not(:disabled) {
+      transform: translateY(-1px) scale(1.01);
+      box-shadow: 0 6px 24px rgba(59,130,246,0.35);
+    }
+    .btn-analyze:hover:not(:disabled)::after { opacity: 1; }
+    .btn-analyze:active:not(:disabled) { transform: scale(0.98); }
+    .btn-analyze:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+    .btn-spinner {
+      display: none;
+      width: 18px; height: 18px;
+      border: 2.5px solid rgba(255,255,255,0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    .btn-analyze.loading .btn-spinner { display: block; }
+    .btn-analyze.loading .btn-label { display: none; }
+    .btn-analyze.loading .btn-loading-label { display: inline; }
+    .btn-loading-label { display: none; }
+
+    /* ===== LOADING ===== */
+    .loading { display: none; text-align: center; padding: 48px 0; }
+    .loading.active { display: block; animation: fadeIn 0.4s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-visual { position: relative; width: 80px; height: 80px; margin: 0 auto 20px; }
+    .pulse-ring {
+      position: absolute; inset: 0;
+      border: 2px solid var(--blue);
+      border-radius: 50%;
+      animation: pulse 1.5s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0% { transform: scale(0.8); opacity: 0.6; }
+      50% { transform: scale(1.1); opacity: 0.2; }
+      100% { transform: scale(0.8); opacity: 0.6; }
+    }
+    .pulse-icon {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 32px;
+    }
+    .loading-step {
+      font-size: 16px;
+      color: var(--text);
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    .loading-bar {
+      width: 200px;
+      height: 4px;
+      background: var(--border);
+      border-radius: 4px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .loading-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--blue), #6366F1);
+      border-radius: 4px;
+      transition: width 0.5s ease;
+    }
+
+    /* ===== ERROR ===== */
+    .error-msg {
+      display: none;
+      background: var(--red-bg);
+      color: var(--red);
+      padding: 14px 18px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 20px;
+      font-size: 14px;
+      border-left: 4px solid var(--red);
+      backdrop-filter: blur(8px);
+    }
+    .error-msg.active { display: block; animation: fadeIn 0.3s ease; }
+
+    /* ===== RESULTS ===== */
+    .result-card {
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+      overflow: hidden;
+      animation: slideUp 0.5s ease;
+    }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Veredito */
+    .veredito-card { padding: 28px 28px; border-left: 5px solid var(--blue); }
+    .veredito-card.risk-low { border-left-color: var(--green); background: var(--green-bg); }
+    .veredito-card.risk-medium { border-left-color: var(--yellow); background: var(--yellow-bg); }
+    .veredito-card.risk-high { border-left-color: var(--orange); background: var(--orange-bg); }
+    .veredito-card.risk-critical { border-left-color: var(--red); background: var(--red-bg); }
+    .veredito-text { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+    .confianca-text { font-size: 14px; color: var(--text-secondary); }
+
+    /* Status Banner */
+    .status-banner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 28px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .status-banner.risk-low { color: var(--green); }
+    .status-banner.risk-medium { color: var(--yellow); }
+    .status-banner.risk-high { color: var(--orange); }
+    .status-banner.risk-critical { color: var(--red); }
+    .status-icon { font-size: 28px; }
+
+    /* Score */
+    .score-section { padding: 20px 28px; }
+    .score-bar-container {
+      background: rgba(255,255,255,0.06);
+      border-radius: 20px;
+      height: 10px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    .score-bar { height: 100%; border-radius: 20px; transition: width 1.2s cubic-bezier(0.4,0,0.2,1); }
+    .score-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* Badges */
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 28px 20px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+      border: 1px solid transparent;
+    }
+    .badge-fora_de_contexto { background: var(--yellow-bg); color: var(--yellow); border-color: rgba(234,179,8,0.2); }
+    .badge-nao_comprovado { background: rgba(255,255,255,0.06); color: var(--text-secondary); border-color: var(--border); }
+    .badge-sensacionalista { background: var(--orange-bg); color: var(--orange); border-color: rgba(249,115,22,0.2); }
+    .badge-risco_alto { background: var(--red-bg); color: var(--red); border-color: rgba(239,68,68,0.2); }
+    .badge-confiavel { background: var(--green-bg); color: var(--green); border-color: rgba(34,197,94,0.2); }
+    .badge-enganoso { background: var(--red-bg); color: var(--red); border-color: rgba(239,68,68,0.2); }
+
+    /* Sections */
+    .section-card { padding: 20px 28px; }
+    .section-card + .section-card { border-top: 1px solid var(--border); }
+    .section-title {
+      font-size: 12px; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.6px;
+      color: var(--blue);
+      margin-bottom: 10px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .section-content {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.75;
+      white-space: pre-wrap;
+    }
+
+    /* Meta */
+    .meta-info {
+      padding: 14px 28px;
+      background: rgba(0,0,0,0.15);
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex; flex-wrap: wrap; gap: 16px;
+    }
+    .meta-item { display: flex; align-items: center; gap: 4px; }
+
+    /* ===== BTN NEW ===== */
+    .btn-new {
+      display: none;
+      margin: 8px auto 28px;
+      padding: 12px 28px;
+      background: transparent;
+      color: var(--blue);
+      border: 1.5px solid var(--blue);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+      font-family: inherit;
+    }
+    .btn-new:hover { background: var(--blue); color: white; }
+
+    /* ===== HISTORY ===== */
+    .history-section { margin: 16px 0 40px; }
+    .history-title {
+      font-size: 14px; font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+    .history-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: all var(--transition);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .history-item:hover { border-color: rgba(255,255,255,0.15); box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+    .history-item-text { font-size: 13px; color: var(--text-secondary); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .history-item-date { font-size: 11px; color: var(--text-muted); margin-left: 12px; white-space: nowrap; }
+
+    /* ===== FOOTER ===== */
+    footer {
+      text-align: center;
+      padding: 32px 0;
+      color: var(--text-muted);
+      font-size: 12px;
+      border-top: 1px solid var(--border);
+      margin-top: 20px;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 600px) {
+      .hero { padding: 40px 0 16px; }
+      .hero h2 { font-size: 28px; }
+      .hero .subtitle { font-size: 15px; }
+      .input-card { padding: 22px 18px; }
+      .section-card, .score-section, .meta-info, .veredito-card, .status-banner { padding-left: 18px; padding-right: 18px; }
+      .badges { padding-left: 18px; padding-right: 18px; }
+      .chips { gap: 6px; }
+      .chip { font-size: 12px; padding: 6px 12px; }
+    }
+</style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="logo" aria-hidden="true">🔍</div>
+      <div class="brand">
+        <h1>Lupa Cívica</h1>
+        <p>Analise conteúdos com IA antes de compartilhar</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h2>Isso é verdade<br>ou fake?</h2>
+      <p class="subtitle">Analise conteúdos com IA antes de compartilhar</p>
+      <p class="cta-text">Cole um link ou mensagem e descubra se pode ser fake news</p>
+    </section>
+
+    <div class="error-msg" id="errorMsg" role="alert"></div>
+
+    <section class="input-card" id="inputCard">
+      <p class="form-intro">🛡️ Evite cair em fake news. Use IA para verificar antes de compartilhar.</p>
+      <form id="analyzeForm" novalidate>
+        <div class="field">
+          <label for="urlInput">Link da matéria</label>
+          <div class="input-wrap">
+            <span class="input-icon">🔗</span>
+            <input type="url" id="urlInput" placeholder="Cole o link da notícia" autocomplete="off">
+          </div>
+        </div>
+        <div class="field">
+          <label for="textInput">Texto ou mensagem</label>
+          <div class="input-wrap" style="align-items:flex-start">
+            <span class="input-icon" style="top:16px;position:absolute">💬</span>
+            <textarea id="textInput" placeholder="Cole aqui a mensagem do WhatsApp, post, tweet..." rows="5"></textarea>
+          </div>
+        </div>
+        <div class="chips" role="group" aria-label="Exemplos rápidos">
+          <button type="button" class="chip" data-example="text" data-value="Governo anuncia que vai acabar com o Bolsa Família e substituir por novo programa">📰 Notícia</button>
+          <button type="button" class="chip" data-example="text" data-value="🚨 URGENTE! Repassem! Acabaram de aprovar uma lei que vai tirar todos os direitos dos trabalhadores! Compartilhe antes que apaguem!!!">💬 WhatsApp</button>
+          <button type="button" class="chip" data-example="text" data-value="Estudo científico prova que vacinas causam mais danos do que benefícios, segundo pesquisadores de Harvard">📱 Instagram</button>
+          <button type="button" class="chip" data-example="text" data-value="Candidato X desviou R$ 500 milhões de verba pública segundo documentos vazados">🏛️ Política</button>
+        </div>
+        <button type="submit" class="btn-analyze" id="btnAnalyze">
+          <span class="btn-label">⚡ Analisar com IA</span>
+          <div class="btn-spinner"></div>
+          <span class="btn-loading-label">Analisando...</span>
+        </button>
+      </form>
+    </section>
+
+    <div class="loading" id="loading" aria-live="polite">
+      <div class="loading-visual">
+        <div class="pulse-ring"></div>
+        <div class="pulse-icon">🔍</div>
+      </div>
+      <p class="loading-step" id="loadingStep">Analisando sinais...</p>
+      <div class="loading-bar"><div class="loading-bar-fill" id="loadingBar"></div></div>
+    </div>
+
+    <section id="results" aria-live="polite"></section>
+
+    <button class="btn-new" id="btnNew">← Nova investigação</button>
+
+    <section class="history-section" id="historySection" style="display:none;">
+      <h3 class="history-title">🕐 Histórico recente</h3>
+      <div id="historyList"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>🔍 Lupa Cívica — Ferramenta de investigação. Não substitui checagem profissional.</p>
+    </div>
+  </footer>
+
+<script>
+(function() {
+  const form = document.getElementById('analyzeForm');
+  const urlInput = document.getElementById('urlInput');
+  const textInput = document.getElementById('textInput');
+  const btnAnalyze = document.getElementById('btnAnalyze');
+  const btnNew = document.getElementById('btnNew');
+  const inputCard = document.getElementById('inputCard');
+  const loading = document.getElementById('loading');
+  const loadingStep = document.getElementById('loadingStep');
+  const loadingBar = document.getElementById('loadingBar');
+  const results = document.getElementById('results');
+  const errorMsg = document.getElementById('errorMsg');
+  const historySection = document.getElementById('historySection');
+  const historyList = document.getElementById('historyList');
+
+  const STEPS = [
+    { text: 'Analisando sinais...', pct: 15 },
+    { text: 'Verificando fontes...', pct: 35 },
+    { text: 'Detectando padrões...', pct: 55 },
+    { text: 'Cruzando evidências...', pct: 75 },
+    { text: 'Gerando conclusão...', pct: 90 },
+  ];
+
+  let stepInterval;
+
+  // Chips
+  document.querySelectorAll('.chip').forEach(function(chip) {
+    chip.addEventListener('click', function() {
+      const val = this.getAttribute('data-value');
+      if (val) {
+        textInput.value = val;
+        textInput.focus();
+        textInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    });
+  });
+
+  function showError(msg) {
+    errorMsg.textContent = msg;
+    errorMsg.classList.add('active');
+    setTimeout(function() { errorMsg.classList.remove('active'); }, 8000);
+  }
+
+  function startLoading() {
+    loading.classList.add('active');
+    inputCard.style.display = 'none';
+    results.innerHTML = '';
+    btnNew.style.display = 'none';
+    btnAnalyze.classList.add('loading');
+    btnAnalyze.disabled = true;
+    let step = 0;
+    loadingStep.textContent = STEPS[0].text;
+    loadingBar.style.width = STEPS[0].pct + '%';
+    stepInterval = setInterval(function() {
+      step++;
+      if (step < STEPS.length) {
+        loadingStep.textContent = STEPS[step].text;
+        loadingBar.style.width = STEPS[step].pct + '%';
+      }
+    }, 2500);
+  }
+
+  function stopLoading() {
+    loadingBar.style.width = '100%';
+    setTimeout(function() {
+      loading.classList.remove('active');
+      loadingBar.style.width = '0%';
+    }, 400);
+    clearInterval(stepInterval);
+    btnAnalyze.classList.remove('loading');
+    btnAnalyze.disabled = false;
+  }
+
+  function getRiskLevel(score) {
+    if (score <= 25) return { level: 'low', label: 'Baixo', color: 'var(--green)', icon: '🟢', msg: 'Conteúdo aparenta ser confiável' };
+    if (score <= 50) return { level: 'medium', label: 'Médio', color: 'var(--yellow)', icon: '🟡', msg: 'Possível dúvida — verifique as fontes' };
+    if (score <= 75) return { level: 'high', label: 'Alto', color: 'var(--orange)', icon: '🟠', msg: 'Sinais de desinformação detectados' };
+    return { level: 'critical', label: 'Crítico', color: 'var(--red)', icon: '🔴', msg: 'Alto risco de fake news' };
+  }
+
+  const BADGE_CONFIG = {
+    fora_de_contexto: { icon: '⚠️', label: 'Fora de contexto' },
+    nao_comprovado: { icon: '❓', label: 'Não comprovado' },
+    sensacionalista: { icon: '📢', label: 'Sensacionalista' },
+    risco_alto: { icon: '🔴', label: 'Risco alto' },
+    confiavel: { icon: '✅', label: 'Confiável' },
+    enganoso: { icon: '🟡', label: 'Enganoso' },
+  };
+
+  function esc(str) {
+    var d = document.createElement('div');
+    d.textContent = str;
+    return d.innerHTML;
+  }
+
+  function renderResults(data) {
+    var a = data.analysis;
+    var m = data.meta;
+    var risk = getRiskLevel(a.risk_score);
+
+    var html = '';
+
+    // Status banner + Veredito
+    html += '<div class="result-card">';
+    html += '<div class="status-banner risk-' + risk.level + '">';
+    html += '<span class="status-icon">' + risk.icon + '</span>';
+    html += '<span>' + esc(risk.msg) + '</span>';
+    html += '</div>';
+    html += '<div class="veredito-card risk-' + risk.level + '">';
+    html += '<div class="veredito-text">' + esc(a.veredito) + '</div>';
+    html += '<div class="confianca-text">Confiança: ' + esc(a.confianca) + '</div>';
+    html += '</div>';
+
+    // Score
+    html += '<div class="score-section">';
+    html += '<div class="score-label"><span>Risco de desinformação</span><span style="font-weight:600;color:' + risk.color + '">' + a.risk_score + '/100 — ' + risk.label + '</span></div>';
+    html += '<div class="score-bar-container"><div class="score-bar" style="width:0%;background:' + risk.color + '" id="scoreBar"></div></div>';
+    html += '</div>';
+
+    // Badges
+    if (a.badges && a.badges.length > 0) {
+      html += '<div class="badges">';
+      a.badges.forEach(function(b) {
+        var key = b.toLowerCase().replace(/\s+/g, '_');
+        var cfg = BADGE_CONFIG[key] || { icon: '🏷️', label: b };
+        html += '<span class="badge badge-' + key + '">' + cfg.icon + ' ' + esc(cfg.label) + '</span>';
+      });
+      html += '</div>';
+    }
+    html += '</div>';
+
+    // Detail sections
+    var sections = [
+      { key: 'afirmacoes', icon: '📋', title: 'O que o conteúdo afirma' },
+      { key: 'verificacao', icon: '🔍', title: 'O que foi possível verificar' },
+      { key: 'evidencias', icon: '📎', title: 'Evidências encontradas' },
+      { key: 'alertas', icon: '⚡', title: 'Sinais de alerta' },
+      { key: 'fontes', icon: '📚', title: 'Fontes' },
+      { key: 'conclusao', icon: '🎯', title: 'Conclusão' },
+      { key: 'recomendacao', icon: '💡', title: 'Recomendação' },
+    ];
+
+    html += '<div class="result-card" style="animation-delay:0.15s">';
+    sections.forEach(function(s) {
+      if (a[s.key]) {
+        html += '<div class="section-card">';
+        html += '<div class="section-title">' + s.icon + ' ' + s.title + '</div>';
+        html += '<div class="section-content">' + esc(a[s.key]) + '</div>';
+        html += '</div>';
+      }
+    });
+
+    // Meta
+    html += '<div class="meta-info">';
+    if (m.urlTitle) html += '<div class="meta-item">📰 ' + esc(m.urlTitle.substring(0, 60)) + '</div>';
+    html += '<div class="meta-item">🤖 ' + esc(m.model) + '</div>';
+    html += '<div class="meta-item">⏱️ ' + new Date(m.timestamp).toLocaleString('pt-BR') + '</div>';
+    if (m.fallbackActive) html += '<div class="meta-item">⚠️ Análise sem busca externa</div>';
+    html += '</div>';
+    html += '</div>';
+
+    results.innerHTML = html;
+    btnNew.style.display = 'block';
+
+    // Animate score bar
+    setTimeout(function() {
+      var bar = document.getElementById('scoreBar');
+      if (bar) bar.style.width = a.risk_score + '%';
+    }, 200);
+
+    results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // History
+  function saveToHistory(url, text, analysis) {
+    try {
+      var history = JSON.parse(localStorage.getItem('lupa_history') || '[]');
+      history.unshift({
+        url: url || '',
+        text: (text || '').substring(0, 100),
+        veredito: analysis.veredito,
+        risk_score: analysis.risk_score,
+        date: new Date().toISOString()
+      });
+      if (history.length > 10) history.length = 10;
+      localStorage.setItem('lupa_history', JSON.stringify(history));
+      renderHistory();
+    } catch(e) {}
+  }
+
+  function renderHistory() {
+    try {
+      var history = JSON.parse(localStorage.getItem('lupa_history') || '[]');
+      if (history.length === 0) { historySection.style.display = 'none'; return; }
+      historySection.style.display = 'block';
+      historyList.innerHTML = history.map(function(h) {
+        var label = h.url || h.text || 'Análise';
+        var date = new Date(h.date).toLocaleDateString('pt-BR');
+        var risk = getRiskLevel(h.risk_score);
+        return '<div class="history-item">' +
+          '<span class="history-item-text" style="border-left:3px solid ' + risk.color + ';padding-left:8px">' + esc(label) + ' — ' + esc(h.veredito.substring(0, 50)) + '</span>' +
+          '<span class="history-item-date">' + date + '</span></div>';
+      }).join('');
+    } catch(e) { historySection.style.display = 'none'; }
+  }
+
+  // Submit
+  form.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    errorMsg.classList.remove('active');
+
+    var url = urlInput.value.trim();
+    var text = textInput.value.trim();
+
+    if (!url && !text) {
+      showError('Preencha pelo menos um campo: link ou texto.');
+      return;
+    }
+    if (url && !url.match(/^https?:\/\/.+/)) {
+      showError('Insira um link válido (começando com http:// ou https://).');
+      return;
+    }
+
+    startLoading();
+
+    // Delay UX artificial de 1.5s
+    await new Promise(function(r) { setTimeout(r, 1500); });
+
+    try {
+      var res = await fetch('/.netlify/functions/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: url || undefined, text: text || undefined })
+      });
+
+      var data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Erro na análise');
+
+      stopLoading();
+      renderResults(data);
+      saveToHistory(url, text, data.analysis);
+    } catch(err) {
+      stopLoading();
+      inputCard.style.display = 'block';
+      showError(err.message || 'Erro ao conectar com o servidor. Tente novamente.');
+    }
+  });
+
+  btnNew.addEventListener('click', function() {
+    results.innerHTML = '';
+    btnNew.style.display = 'none';
+    inputCard.style.display = 'block';
+    urlInput.value = '';
+    textInput.value = '';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    urlInput.focus();
+  });
+
+  renderHistory();
+})();
+</script>
+</body>
+</html>
